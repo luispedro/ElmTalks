@@ -41,6 +41,7 @@ main =
         { title = "Demo"
         , slides = slides
         , mkFooter = footer
+        , stylesheets = []
         }
 ```
 
@@ -79,6 +80,18 @@ The `mkFooter` field of `mkSlideShow` takes a function that receives two
 arguments: the current slide number and the total number of slides.  This
 function returns the `Html` that should appear at the bottom of every slide,
 allowing you to customise the footer layout or omit it entirely.
+
+## Themes
+
+`index.html` loads one base stylesheet. The `stylesheets` field of
+`mkSlideShow` lists extra stylesheets (URLs) that the talk loads on top of it,
+e.g. `stylesheets = [ "/assets/theme-cape.css" ]`; use `[]` for none. They are
+emitted as `<link>` elements at the end of `<body>`, after the base
+stylesheet, so their rules win at equal specificity. A theme is typically a
+`:root` block overriding the base's custom properties plus any extra rules.
+
+`copy-Media-files.py` also copies `Media/` files referenced by `url(...)` in
+`assets/*.css`, so a theme can use logos and backgrounds.
 
 ## HtmlSimple Utilities
 

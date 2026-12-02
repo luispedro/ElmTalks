@@ -78,6 +78,7 @@ main = mkSlideShow
             { title = "My Presentation"
             , slides = slides
             , mkFooter = \cur total -> Html.div [] [ Html.text (String.fromInt cur ++ " / " ++ String.fromInt total) ]
+            , stylesheets = []
             }
 ELMEOF
 

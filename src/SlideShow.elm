@@ -67,6 +67,7 @@ type alias SlideContent =
     { title : String
     , slides : List (Slide Msg)
     , mkFooter : Int -> Int -> Html Msg
+    , stylesheets : List String
     }
 
 
@@ -311,13 +312,26 @@ getSlideMaybe n sl =
         |> List.head
 
 view : SlideContent -> Model -> Browser.Document Msg
-view content model = case model.role of
-    Speaker -> viewSpeaker content model
-    Audience -> case model.mode of
-        SingleSlide -> viewSingleSlide content model
-        Overview -> viewPaged content model
-        Print -> viewPrint content model
-        Help -> viewHelp content model
+view content model =
+    let
+        doc = case model.role of
+            Speaker -> viewSpeaker content model
+            Audience -> case model.mode of
+                SingleSlide -> viewSingleSlide content model
+                Overview -> viewPaged content model
+                Print -> viewPrint content model
+                Help -> viewHelp content model
+    in { doc | body = doc.body ++ stylesheetLinks content.stylesheets }
+
+{-| Extra stylesheets (e.g. a theme) chosen by the talk. Elm does not own
+ - <head>, but browsers apply <link rel="stylesheet"> found in <body>. They are
+ - appended at the very end of <body> -- after both index.html's stylesheet and
+ - the copy of style.css that `header` emits -- so they override the base
+ - stylesheet at equal specificity.
+ -}
+stylesheetLinks : List String -> List (Html Msg)
+stylesheetLinks =
+    List.map (\href -> Html.node "link" [HtmlAttr.rel "stylesheet", HtmlAttr.href href] [])
 
 viewPaged : SlideContent -> Model -> Browser.Document Msg
 viewPaged content model =
