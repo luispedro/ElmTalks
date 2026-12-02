@@ -364,7 +364,21 @@ viewPaged content model =
                         (List.indexedMap v content.slides)]
     }
 
+{-| Print mode: every slide becomes its own page (DIV.print-page, one
+ - viewport in size) carrying its own footer, so that printing reproduces the
+ - single-slide view page by page. Special slides get no footer, as in
+ - single-slide mode.
+ -}
+viewPrint : SlideContent -> Model -> Browser.Document Msg
 viewPrint content model =
+    let
+        page ix sl =
+            Html.div
+                [HtmlAttr.class "print-page"]
+                (if sl.slideType == Slides.Special
+                    then [ sl.content ]
+                    else [ sl.content, footer content { model | position = ix } ])
+    in
     { title = content.title
     , body =
         [ header
@@ -372,8 +386,7 @@ viewPrint content model =
             [HtmlAttr.id "main-content"
             ,HtmlAttr.class "print-mode"
             ]
-            (List.map .content content.slides)
-        , footer content model
+            (List.indexedMap page content.slides)
         ]
     }
 

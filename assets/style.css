@@ -84,28 +84,46 @@ TABLE TD {
     text-align: right;
 }
 
-@media print {
-    DIV.slide {
-        padding-top: 24px;
-        padding-left: 24px;
-        margin-left: 0px;
-        margin-top: 0px;
-        width: 1920px;
-        height: 94vh;
-        break-after: page
-    }
-    @page {
-        size: 1920px 1080px;
+/* Print mode (key "a") lays every slide out as a DIV.print-page of exactly
+ * one viewport, with its own footer. Printing then uses a 1920x1080px page
+ * with no margins, so vw/vh resolve exactly as on a 1920x1080 screen and
+ * each PDF page matches a screenshot of the slide. */
+DIV.print-page {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: white;
+    /* Stop the slide's top margin collapsing through the page's edge */
+    display: flow-root;
+}
+DIV.print-page DIV#footer {
+    position: absolute;
+}
+
+@media screen {
+    DIV.print-page {
+        border-bottom: 1px solid black;
     }
 }
 
-
-@media screen {
-    DIV.print-mode DIV.slide {
-        border-bottom: 1px solid black;
+@media print {
+    @page {
+        size: 1920px 1080px;
+        margin: 0;
     }
-    DIV.print-mode + DIV#footer {
-        visibility: hidden;
+    HTML, BODY {
+        /* Keep backgrounds (e.g. theme panels) even when the print dialog's
+         * "Background graphics" box is unticked */
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    *, *::before, *::after {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    DIV.print-page {
+        break-after: page;
     }
 }
 
